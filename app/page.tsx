@@ -11,16 +11,16 @@ const WEDDING = {
   bride: "Maria",
   monogramLeft: "J",
   monogramRight: "M",
-  dateISO: "2027-07-07T17:00:00-03:00",
+  dateISO: "2027-07-07T18:00:00-03:00",
   dateLong: "7 de julio de 2027",
   city: "Buenos Aires, Argentina",
   rsvpBy: "1 de mayo de 2027",
   ceremony: {
-    time: "17:00",
+    time: "18:00 hrs",
     place: "Salón Principal",
   },
   reception: {
-    time: "19:30",
+    time: "Hasta las 02:00 hrs",
     place: "Salones de Gala",
   },
   venue: {
@@ -376,7 +376,7 @@ function DetailRow({
       <p className="text-[0.7rem] tracking-[0.4em] uppercase text-gold/80">
         {label}
       </p>
-      <p className="font-display italic text-2xl">{time} hrs</p>
+      <p className="font-display italic text-2xl">{time}</p>
       <p className="font-body text-on-surface-variant">{place}</p>
     </div>
   );
