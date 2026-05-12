@@ -18,11 +18,11 @@ const WEDDING = {
   rsvpBy: "1 de mayo de 2027",
   ceremony: {
     time: "18:00 hrs",
-    place: "Salón Principal",
+    place: "Jardín",
   },
   reception: {
     time: "Hasta las 02:00 hrs",
-    place: "Salones de Gala",
+    place: "Salón Principal",
   },
   venue: {
     name: "Salón Del Carmen",
