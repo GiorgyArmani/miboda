@@ -27,6 +27,12 @@ const WEDDING = {
   },
   dressCode: "Formal de Etiqueta",
   rsvpBy: "1 de mayo de 2027",
+  // Buenos Aires (UTC-3, sin DST). Ceremonia 18:00 local = 21:00 UTC.
+  // Recepción termina 02:00 del día siguiente = 05:00 UTC.
+  calendar: {
+    startUtc: "20270707T210000Z",
+    endUtc: "20270708T050000Z",
+  },
 };
 
 export async function POST(request: Request) {
@@ -125,6 +131,17 @@ export async function POST(request: Request) {
   const guestText = buildGuestText(name, attendance);
   const guestHtml = buildGuestHtml(name, attendance);
 
+  const guestAttachments =
+    attendance === "yes"
+      ? [
+          {
+            filename: "boda.ics",
+            content: buildIcs({ guestEmail: email, organizerEmail: String(from) }),
+            contentType: "text/calendar; charset=utf-8; method=PUBLISH",
+          },
+        ]
+      : undefined;
+
   try {
     await Promise.all([
       transporter.sendMail({
@@ -142,6 +159,7 @@ export async function POST(request: Request) {
         subject: guestSubject,
         text: guestText,
         html: guestHtml,
+        attachments: guestAttachments,
       }),
     ]);
     return NextResponse.json({ ok: true });
@@ -324,4 +342,57 @@ function buildGuestHtml(name: string, attendance: "yes" | "no" | "") {
 
 function hairline() {
   return `<div style="margin:24px auto;width:120px;height:1px;background:linear-gradient(to right, transparent, rgba(205,201,145,0.45), transparent);"></div>`;
+}
+
+function icsEscape(s: string) {
+  return s
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+function buildIcs({ guestEmail, organizerEmail }: { guestEmail: string; organizerEmail: string }) {
+  const dtstamp = new Date()
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+  // UID estable por invitado: si vuelven a confirmar, el cliente puede deduplicar.
+  const uid = `rsvp-${Buffer.from(guestEmail).toString("base64url")}@miboda`;
+
+  const mapsUrl = `https://www.google.com/maps?q=${encodeURIComponent(WEDDING.venue.mapsQuery)}`;
+  const summary = `Boda ${WEDDING.groom} & ${WEDDING.bride}`;
+  const description = [
+    `Ceremonia ${WEDDING.ceremony.time} · ${WEDDING.ceremony.place}`,
+    `Recepción ${WEDDING.reception.time} · ${WEDDING.reception.place}`,
+    `Vestimenta: ${WEDDING.dressCode}`,
+    ``,
+    `Mapa: ${mapsUrl}`,
+  ].join("\n");
+  const location = `${WEDDING.venue.name}, ${WEDDING.venue.addressLine}, ${WEDDING.venue.province}`;
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//miboda//RSVP//ES",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${dtstamp}`,
+    `DTSTART:${WEDDING.calendar.startUtc}`,
+    `DTEND:${WEDDING.calendar.endUtc}`,
+    `SUMMARY:${icsEscape(summary)}`,
+    `DESCRIPTION:${icsEscape(description)}`,
+    `LOCATION:${icsEscape(location)}`,
+    `URL:${mapsUrl}`,
+    `ORGANIZER;CN=${icsEscape(`${WEDDING.groom} & ${WEDDING.bride}`)}:mailto:${organizerEmail}`,
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Recordatorio de la boda",
+    "TRIGGER:-P1D",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
 }
