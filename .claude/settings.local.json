@@ -3,7 +3,12 @@
     "allow": [
       "Bash(npm install *)",
       "Bash(npx next *)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(curl -s http://localhost:3001/)",
+      "Bash(awk BEGIN{RS=\">\"} NR>=315 && NR<=340 {print NR\": \"$0} *)",
+      "PowerShell(\\(Get-Item F:\\\\miboda\\\\app\\\\page.tsx\\).LastWriteTime = Get-Date)",
+      "Bash(curl -s \"http://localhost:3001/?_=$\\(date +%s\\)\")"
     ]
   }
 }

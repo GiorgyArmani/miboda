@@ -7,6 +7,7 @@ const links = [
   { href: "#galeria", label: "Galería" },
   { href: "#detalles", label: "Detalles" },
   { href: "#rsvp", label: "RSVP" },
+  { href: "#regalos", label: "Regalos" },
 ];
 
 export default function Nav() {

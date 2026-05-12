@@ -5,6 +5,7 @@ import Countdown from "./_components/countdown";
 import ScrollFade from "./_components/scroll-fade";
 import CircularGallery from "./_components/circular-gallery";
 import RsvpForm from "./_components/rsvp-form";
+import GiftCard from "./_components/gift-card";
 
 const WEDDING = {
   groom: "Jorge",
@@ -96,7 +97,7 @@ export default function Home() {
             </p>
 
             <h1 className="font-display italic gold-title leading-[0.95] monogram-in"
-                style={{ fontSize: "clamp(3.5rem, 12vw, 9rem)" }}>
+              style={{ fontSize: "clamp(3.5rem, 12vw, 9rem)" }}>
               {WEDDING.groom}
               <span className="not-italic text-on-surface-variant px-3 align-middle text-[0.7em]">
                 &amp;
@@ -285,7 +286,7 @@ export default function Home() {
 
         {/* RSVP */}
         <section id="rsvp" className="px-6 py-24">
-          <ScrollFade className="max-w-3xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             <div className="invitation-card rounded-sm p-10 md:p-16 relative overflow-hidden">
               <div className="absolute -top-20 -right-20 opacity-[0.05] pointer-events-none">
                 <EnvelopeIcon className="w-72 h-72 text-gold" />
@@ -304,7 +305,14 @@ export default function Home() {
               </div>
               <RsvpForm />
             </div>
-          </ScrollFade>
+          </div>
+        </section>
+
+        {/* REGALOS */}
+        <section id="regalos" className="px-6 py-24 scroll-mt-24">
+          <div className="max-w-4xl mx-auto">
+            <GiftCard groom={WEDDING.groom} bride={WEDDING.bride} />
+          </div>
         </section>
       </main>
 
